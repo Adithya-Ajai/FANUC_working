@@ -1,0 +1,10 @@
+# ROS2 build artifacts
+build/
+install/
+log/
+
+# IDE files
+.vscode/
+
+# OS files
+.DS_Store
