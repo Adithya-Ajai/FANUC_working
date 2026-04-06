@@ -111,6 +111,10 @@ Visualization Manager:
             Alpha: 1
             Show Axes: false
             Show Trail: false
+          fanuc_flange:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
           flange:
             Alpha: 1
             Show Axes: false
@@ -205,6 +209,10 @@ Visualization Manager:
             Show Trail: false
             Value: true
           end_effector:
+            Alpha: 1
+            Show Axes: false
+            Show Trail: false
+          fanuc_flange:
             Alpha: 1
             Show Axes: false
             Show Trail: false

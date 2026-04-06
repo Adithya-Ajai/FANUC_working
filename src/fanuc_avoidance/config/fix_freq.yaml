@@ -1,0 +1,5 @@
+robot_state_publisher:
+  ros__parameters:
+    publish_frequency: 100.0
+    use_sim_time: true
+

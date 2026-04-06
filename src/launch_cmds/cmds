@@ -1,0 +1,6 @@
+ros2 launch fanuc_moveit_config fanuc_moveit.launch.py robot_model:=crx10ia_l use_mock:=true   ---------- for launching coomunication and vel to pos
+ros2 run fanuc_apf_brain apf_node --------- to run the brain apf node
+ros2 run fanuc_apf_brain trajectory_reader ---------------- to run the trajectory reader
+ros2 topic pub  /human_pose geometry_msgs/PoseArray "{header: {frame_id: 'base_link'}, poses: [{position: {x: 0.5, y: 0.0, z: 0.5}}]}"    --------------- to send fake human pose
+
+

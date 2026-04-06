@@ -122,13 +122,28 @@ def launch_setup(context, *args, **kwargs):
         parameters=[
             moveit_config.robot_description,
             moveit_config.robot_description_semantic,
-            moveit_config.planning_pipelines,
             moveit_config.robot_description_kinematics,
             moveit_config.joint_limits,
         ],
         arguments=["--display-config", rviz_file],
     )
     nodes_to_launch.append(rviz_node)
+
+    # ==============================================================================
+    # ADDED: Custom Velocity to Position Streamer for APF Human Avoidance
+    # ==============================================================================
+    vel_streamer_node = Node(
+        package="fanuc_apf_controller",
+        executable="vel_to_pos_streamer",
+        output="screen",
+        parameters=[
+            moveit_config.robot_description,
+            moveit_config.robot_description_semantic,
+            moveit_config.robot_description_kinematics,
+        ],
+    )
+    nodes_to_launch.append(vel_streamer_node)
+    # ==============================================================================
 
     return nodes_to_launch
 
