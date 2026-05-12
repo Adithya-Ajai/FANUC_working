@@ -77,7 +77,7 @@ def launch_setup(context, *args, **kwargs):
         package="robot_state_publisher",
         executable="robot_state_publisher",
         output="both",
-        parameters=[robot_description],
+        parameters=[robot_description,{"publish_frequency": 100.0}],
     )
     nodes_to_launch.append(robot_state_pub_node)
 

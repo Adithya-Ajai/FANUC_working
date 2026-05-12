@@ -40,9 +40,9 @@ def main(args=None):
     pub = node.create_publisher(PoseArray, '/human_pose', 10)
 
     # Starting Position
-    x = 0.75
-    y = -0.1
-    z = 0.5
+    x = 1.75
+    y = -1.1
+    z = 1.5
     
     # How far to move per key press (5cm)
     step = 0.05 

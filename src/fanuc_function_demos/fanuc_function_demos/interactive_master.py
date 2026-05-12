@@ -50,7 +50,7 @@ class FanucUltimateShowcase(Node):
             print("="*45)
             print("1. Digital Registers (DI / DO)  [Live UI]")
             print("2. Robot Registers (RI / RO)    [Live UI]")
-            print("3. Numeric Registers (NumReg)")
+            print("3. Monitor Registers (NumReg)")
             print("4. Position Registers (PR)")
             print("5. Dynamic Payload Control")
             print("6. Speed Scaling")
@@ -64,7 +64,7 @@ class FanucUltimateShowcase(Node):
             elif choice == '2':
                 self.io_submenu('Robot', 'RI', 'RO')
             elif choice == '3':
-                self.num_reg_menu()
+                self.monitor_registers()
             elif choice == '4':
                 self.read_pos_reg()
             elif choice == '5':
@@ -147,31 +147,78 @@ class FanucUltimateShowcase(Node):
         except ValueError:
             pass
 
-    # --- 3. Numeric Registers ---
-    def num_reg_menu(self):
-        print("\n--- Numeric Registers ---")
-        try:
-            action = input("1. Read\n2. Write\nSelect: ").strip()
-            idx = int(input("Enter NumReg Index: "))
+    # --- 3. Monitor Registers (Unified Read/Write) ---
+    def monitor_registers(self, count=8):
+        while rclpy.ok():
+            # Check for user input (enhanced to handle commands)
+            i, o, e = select.select([sys.stdin], [], [], 0.0)
+            if i:
+                user_input = sys.stdin.readline().strip()
+                if user_input == '':
+                    break
+                elif user_input.lower().startswith('w'):
+                    # Write command: w<index> <value>
+                    try:
+                        parts = user_input[1:].split()
+                        if len(parts) >= 2:
+                            idx = int(parts[0])
+                            val = float(parts[1])
+                            req = SetNumReg.Request()
+                            req.index = idx
+                            req.value = val
+                            future = self.set_num_client.call_async(req)
+                            rclpy.spin_until_future_complete(self, future, timeout_sec=2.0)
+                            if future.done():
+                                result = future.result()
+                                if result:
+                                    print(f"\n✅ NumReg[{idx}] set to {val}")
+                                else:
+                                    print(f"\n❌ Failed to set NumReg[{idx}]")
+                            else:
+                                print(f"\n⏱️ Service call timed out")
+                            time.sleep(1.5)
+                    except Exception as e:
+                        print(f"\n❌ Error: {e}")
+                        print(f"Format: w<index> <value> (e.g., w1 5.5)")
+                        time.sleep(1.5)
+                    continue
             
-            if action == '1':
-                req = GetNumReg.Request()
-                req.index = idx
-                future = self.get_num_client.call_async(req)
-                rclpy.spin_until_future_complete(self, future, timeout_sec=2.0)
-                if future.done() and future.result():
-                    print(f"\n✅ NumReg[{idx}] = {future.result().value}")
-            elif action == '2':
-                val = float(input("Enter new value: "))
-                req = SetNumReg.Request()
-                req.index = idx
-                req.value = val
-                future = self.set_num_client.call_async(req)
-                rclpy.spin_until_future_complete(self, future, timeout_sec=2.0)
-                print(f"\n✅ NumReg[{idx}] set to {val}")
-            time.sleep(2)
-        except ValueError:
-            pass
+            # Read all registers
+            states = []
+            for idx in range(1, count + 1):
+                try:
+                    req = GetNumReg.Request()
+                    req.index = idx
+                    future = self.get_num_client.call_async(req)
+                    rclpy.spin_until_future_complete(self, future, timeout_sec=0.5)
+                    
+                    if future.done():
+                        result = future.result()
+                        if result and hasattr(result, 'value'):
+                            value = result.value
+                        else:
+                            value = 0.0
+                    else:
+                        value = 0.0
+                    states.append(value)
+                except Exception as e:
+                    self.get_logger().error(f"Error reading NumReg[{idx}]: {e}")
+                    states.append(0.0)
+            
+            self.clear_screen()
+            print(f"\n╔════════════════════════════════════╗")
+            print(f"║     MONITOR REGISTERS LIVE VIEW    ║")
+            print(f"╠════════════════════════════════════╣")
+            for i in range(count):
+                value_str = f"{states[i]:.2f}".rjust(10)
+                idx_str = str(i+1).rjust(2)
+                print(f"║  NumReg[{idx_str}]: {value_str}            ║")
+            print(f"╠════════════════════════════════════╣")
+            print(f"║ Commands:                          ║")
+            print(f"║ w<idx> <val> = Write register      ║")
+            print(f"║ [ENTER] = Exit                     ║")
+            print(f"╚════════════════════════════════════╝")
+            time.sleep(0.2)
 
     # --- 4. Position Registers ---
     def read_pos_reg(self):

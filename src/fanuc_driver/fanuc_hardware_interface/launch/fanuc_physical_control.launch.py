@@ -67,6 +67,7 @@ def launch_setup(context, *args, **kwargs):
 
     ros_parameters = [robot_description, ros2_control_config]
     nodes_to_launch = []
+    
     control_node = Node(
         package="controller_manager",
         executable="ros2_control_node",
@@ -75,11 +76,14 @@ def launch_setup(context, *args, **kwargs):
     )
     nodes_to_launch.append(control_node)
 
+    # ==========================================================
+    # FIXED: Added publish_frequency: 100.0 to fix RViz lag
+    # ==========================================================
     robot_state_pub_node = Node(
         package="robot_state_publisher",
         executable="robot_state_publisher",
         output="both",
-        parameters=[robot_description],
+        parameters=[robot_description, {"publish_frequency": 100.0}], 
     )
     nodes_to_launch.append(robot_state_pub_node)
 
@@ -92,6 +96,7 @@ def launch_setup(context, *args, **kwargs):
             PythonExpression(['"view_" + "', robot_series, '" + ".rviz"']),
         ]
     )
+    
     rviz_node = Node(
         package="rviz2",
         executable="rviz2",
